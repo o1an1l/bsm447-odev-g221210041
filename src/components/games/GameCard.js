@@ -1,49 +1,64 @@
 
-// React Native içerisinden kart, görsel ve stil bileşenlerini alıyoruz.
 import React from 'react';
-import { View, Image, StyleSheet, Pressable } from 'react-native';
+import {
+  View,
+  Image,
+  StyleSheet,
+  Pressable,
+} from 'react-native';
 
-// Daha önce oluşturduğumuz ortak tasarım bileşenlerini ekliyoruz.
 import AppText from '../common/AppText';
 import PlatformBadge from './PlatformBadge';
+
 import colors from '../../constants/colors';
 import spacing from '../../constants/spacing';
 
-// Bir oyunun bilgilerini kart şeklinde gösteriyoruz.
+import { useFavorites } from '../../context/FavoritesContext';
+
+// Oyun kartını oluşturan bileşen.
 export default function GameCard({ game, onPress }) {
+  // Favori işlemlerine erişiyoruz.
+  const { isFavorite, toggleFavorite } = useFavorites();
+
+  // Oyunun favorilerde olup olmadığını kontrol ediyoruz.
+  const favorite = isFavorite(game.id);
+
   return (
-    // Kartın tamamına basıldığında gönderilen işlemi çalıştırıyoruz.
-    <Pressable style={styles.card} onPress={onPress}>
+    <View style={styles.card}>
+      <Pressable onPress={onPress}>
+        <Image
+          source={{ uri: game.thumbnail }}
+          style={styles.image}
+          resizeMode="cover"
+        />
 
-      {/* Oyunun kapak görselini gösteriyoruz. */}
-      <Image
-        source={{ uri: game.thumbnail }}
-        style={styles.image}
-        resizeMode="cover"
-      />
+        <View style={styles.info}>
+          <AppText variant="heading" numberOfLines={1}>
+            {game.title}
+          </AppText>
 
-      {/* Oyuna ait metin bilgilerini bu alanda gösteriyoruz. */}
-      <View style={styles.info}>
+          <AppText variant="small" color={colors.secondaryText}>
+            {game.genre}
+          </AppText>
 
-        {/* Oyunun adını gösteriyoruz. */}
-        <AppText variant="heading" numberOfLines={1}>
-          {game.title}
+          <PlatformBadge platform={game.platform} />
+        </View>
+      </Pressable>
+
+      {/* Favori ekleme ve çıkarma butonu. */}
+      <Pressable
+        style={styles.favoriteButton}
+        onPress={() => toggleFavorite(game)}
+        hitSlop={8}
+      >
+        <AppText style={styles.favoriteIcon}>
+          {favorite ? '♥' : '♡'}
         </AppText>
-
-        {/* Oyunun türünü gösteriyoruz. */}
-        <AppText variant="small" color={colors.secondaryText}>
-          {game.genre}
-        </AppText>
-
-        {/* Oyunun platform bilgisini etiket olarak gösteriyoruz. */}
-        <PlatformBadge platform={game.platform} />
-
-      </View>
-    </Pressable>
+      </Pressable>
+    </View>
   );
 }
 
-// Oyun kartının tasarım ayarlarını belirliyoruz.
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
@@ -58,5 +73,21 @@ const styles = StyleSheet.create({
   info: {
     padding: spacing.medium,
     gap: spacing.small,
+  },
+  favoriteButton: {
+    position: 'absolute',
+    top: 12,
+    right: 12,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  favoriteIcon: {
+    color: '#FFFFFF',
+    fontSize: 28,
+    lineHeight: 32,
   },
 });

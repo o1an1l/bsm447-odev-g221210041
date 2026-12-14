@@ -8,6 +8,7 @@ import {
   Pressable,
   Linking,
   Alert,
+  Share,
 } from 'react-native';
 
 import AppText from '../components/common/AppText';
@@ -16,17 +17,36 @@ import PlatformBadge from '../components/games/PlatformBadge';
 import colors from '../constants/colors';
 import spacing from '../constants/spacing';
 
+import { useFavorites } from '../context/FavoritesContext';
+
 // Seçilen oyunun detaylarını gösteren ekran.
 export default function GameDetailScreen({ route }) {
   // Önceki ekrandan gönderilen oyun bilgilerini alıyoruz.
   const { game } = route.params;
 
-  // Oyunun resmi internet sayfasını açan fonksiyon.
+  // Favori işlemlerine erişiyoruz.
+  const { isFavorite, toggleFavorite } = useFavorites();
+
+  // Oyunun favori durumunu kontrol ediyoruz.
+  const favorite = isFavorite(game.id);
+
+  // Oyunun resmi internet sayfasını açıyoruz.
   const openGamePage = async () => {
     try {
       await Linking.openURL(game.game_url);
     } catch (error) {
       Alert.alert('Hata', 'Oyun sayfası açılamadı.');
+    }
+  };
+
+  // Oyunun bilgilerini diğer uygulamalarla paylaşıyoruz.
+  const shareGame = async () => {
+    try {
+      await Share.share({
+        message: `${game.title}\n\n${game.short_description || ''}\n\nOyunun bağlantısı: ${game.game_url}`,
+      });
+    } catch (error) {
+      Alert.alert('Hata', 'Oyun paylaşılırken bir sorun oluştu.');
     }
   };
 
@@ -71,8 +91,36 @@ export default function GameDetailScreen({ route }) {
           </AppText>
         </View>
 
-        <Pressable style={styles.button} onPress={openGamePage}>
-          <AppText variant="body">Oyun sayfasını aç</AppText>
+        {/* Oyunu favorilere ekleme veya çıkarma butonu. */}
+        <Pressable
+          style={styles.favoriteButton}
+          onPress={() => toggleFavorite(game)}
+        >
+          <AppText variant="body">
+            {favorite
+              ? '♥ Kaydedilenlerden çıkar'
+              : '♡ Kaydet'}
+          </AppText>
+        </Pressable>
+
+        {/* Oyunun bağlantısını ve açıklamasını paylaşma butonu. */}
+        <Pressable
+          style={styles.shareButton}
+          onPress={shareGame}
+        >
+          <AppText variant="body">
+            Paylaş
+          </AppText>
+        </Pressable>
+
+        {/* Oyunun kendi internet sayfasını açma butonu. */}
+        <Pressable
+          style={styles.openButton}
+          onPress={openGamePage}
+        >
+          <AppText variant="body">
+            Oyun sayfasını aç
+          </AppText>
         </Pressable>
 
         <AppText variant="small" color={colors.secondaryText}>
@@ -99,7 +147,21 @@ const styles = StyleSheet.create({
   section: {
     gap: spacing.small,
   },
-  button: {
+  favoriteButton: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    padding: spacing.medium,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  shareButton: {
+    backgroundColor: colors.surface,
+    padding: spacing.medium,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  openButton: {
     backgroundColor: colors.primary,
     padding: spacing.medium,
     borderRadius: 10,
